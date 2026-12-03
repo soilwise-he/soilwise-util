@@ -110,6 +110,15 @@ async def connect_with_retry():
             await database.connect()
             _db_connected = True
             logger.info("Database connected")
+
+            # verif database is on latest
+            await database.execute(query="""
+                ALTER TABLE metadata.doi_prop_suggest
+                ADD COLUMN IF NOT EXISTS modus character varying(10);""")
+            await database.execute(query="""
+                ALTER TABLE metadata.doi_prop_suggest
+                ADD COLUMN IF NOT EXISTS consent boolean;""")
+
             return
         except Exception as e:
             _db_connected = False
